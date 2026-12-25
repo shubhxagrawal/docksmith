@@ -1,0 +1,27 @@
+{
+  "about": "dev projects were used while writing the prompts and rules. test projects were kept aside and only used to measure. 'expect' is text the running app must return; DockSmith never sees it. static-page, spring-boot-api and php-guestbook started as test projects. A first run showed problems with them, so they moved to dev and new projects took their place.",
+  "dev": {
+    "flask-app": {"expect": "hello from flask"},
+    "express-api": {"expect": "hello from express"},
+    "go-server": {"expect": "hello from go"},
+    "flask-postgres": {"expect": "hello from flask-postgres"},
+    "vite-site": {"expect": "hello from vite"},
+    "koa-esbuild": {"expect": "hello from koa"},
+    "deno-server": {"expect": "hello from deno"},
+    "static-page": {"expect": "hello from a static page"},
+    "spring-boot-api": {"expect": "hello from spring"},
+    "php-guestbook": {"expect": "hello from php"}
+  },
+  "test": {
+    "fastapi-todo": {"expect": "hello from fastapi"},
+    "django-notes": {"expect": "hello from django"},
+    "streamlit-dashboard": {"expect": "Streamlit"},
+    "typescript-api": {"expect": "hello from typescript"},
+    "ruby-sinatra": {"expect": "hello from ruby"},
+    "python-worker": {"expect": "next reports"},
+    "opencv-api": {"expect": "hello from opencv"},
+    "spring-notes": {"expect": "hello from spring notes"},
+    "react-yarn": {"expect": "hello from react"},
+    "rust-server": {"expect": "hello from rust"}
+  }
+}

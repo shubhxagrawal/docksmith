@@ -1,0 +1,255 @@
+{
+ "task": "write",
+ "split": "dev",
+ "model": "qwen3.5:2b",
+ "date": "2026-12-25",
+ "machine": "Linux, CPU only",
+ "passed": 10,
+ "first_attempt": 9,
+ "total": 10,
+ "results": {
+  "flask-app": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 13.5,
+   "model_seconds": 11.6,
+   "auto_fixes": 0,
+   "tokens_out": 89,
+   "advice": [],
+   "image_mb": 201,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "express-api": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 8.6,
+   "model_seconds": 6.7,
+   "auto_fixes": 0,
+   "tokens_out": 57,
+   "advice": [],
+   "image_mb": 257,
+   "history": [
+    {
+     "written": "FROM node:24-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY src/ ./src/\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"src/server.js\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY src/ ./src/\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"src/server.js\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "go-server": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 15.8,
+   "model_seconds": 14.4,
+   "auto_fixes": 0,
+   "tokens_out": 111,
+   "advice": [],
+   "image_mb": 26,
+   "history": [
+    {
+     "written": "FROM golang:1.23-alpine AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN CGO_ENABLED=0 go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -o /app/server .\nFROM alpine:3.23\nWORKDIR /app\nCOPY --from=build /app/server /app/server\nRUN adduser -D app\nUSER app\nEXPOSE 8080\nCMD [\"/app/server\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM golang:1.23-alpine AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN CGO_ENABLED=0 go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -o /app/server .\nFROM alpine:3.23\nWORKDIR /app\nCOPY --from=build /app/server /app/server\nRUN adduser -D app\nUSER app\nEXPOSE 8080\nCMD [\"/app/server\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "flask-postgres": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": false,
+   "attempts": 2,
+   "seconds": 28.4,
+   "model_seconds": 23.8,
+   "auto_fixes": 0,
+   "tokens_out": 200,
+   "advice": [],
+   "image_mb": 694,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"app:app\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"app:app\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN pip install --no-cache-dir -r requirements.txt\nError: pg_config executable not found.\npg_config is required to build psycopg2 from source.  Please add the directory\ncontaining pg_config to the $PATH or specify the full executable path with the\nFor further information please check the 'doc/src/install.rst' file (also at\n<https://www.psycopg.org/docs/install.html>).\n[end of output]"
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN apt-get update && apt-get install -y build-essential libpq-dev && rm -rf /var/lib/apt/lists/*\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"app:app\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN apt-get update && apt-get install -y build-essential libpq-dev && rm -rf /var/lib/apt/lists/*\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"app:app\"]\n",
+     "problem": null,
+     "cause": "The build fails because the system is missing PostgreSQL development libraries required to compile psycopg2, which is needed by the installed package.",
+     "fix": "+ RUN apt-get update && apt-get install -y build-essential libpq-dev && rm -rf /var/lib/apt/lists/*"
+    }
+   ]
+  },
+  "vite-site": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 12.7,
+   "model_seconds": 11.8,
+   "auto_fixes": 1,
+   "tokens_out": 83,
+   "advice": [],
+   "image_mb": 102,
+   "history": [
+    {
+     "written": "FROM node:24-alpine AS build\nWORKDIR /src\nCOPY package*.json ./\nRUN npm ci\nCOPY src/ ./src/\nRUN npm run build\nFROM nginx:stable-alpine\nCOPY --from=build /src/dist /usr/share/nginx/html\nEXPOSE 80\nCMD [\"nginx\", \"-g\", \"daemon off;\"]\n",
+     "auto_fixed": [
+      "The build runs before index.html is in the image. It needs this line first: COPY . ."
+     ],
+     "dockerfile": "FROM node:24-alpine AS build\nWORKDIR /src\nCOPY package*.json ./\nRUN npm ci\nCOPY src/ ./src/\nCOPY . .\nRUN npm run build\nFROM nginx:stable-alpine\nCOPY --from=build /src/dist /usr/share/nginx/html\nEXPOSE 80\nCMD [\"nginx\", \"-g\", \"daemon off;\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "koa-esbuild": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 13.4,
+   "model_seconds": 12.3,
+   "auto_fixes": 2,
+   "tokens_out": 101,
+   "advice": [],
+   "image_mb": 254,
+   "history": [
+    {
+     "written": "FROM node:24-alpine AS build\nWORKDIR /src\nCOPY package.json ./\nRUN npm ci\nCOPY src/ ./src/\nRUN npm run build\nFROM node:24-alpine\nWORKDIR /app\nCOPY --from=build /src/dist ./dist\nCOPY package-lock.json ./\nRUN npm ci --omit=dev\nUSER node\nEXPOSE 3500\nCMD [\"node\", \"dist/main.js\"]\n",
+     "auto_fixed": [
+      "The install step runs before package-lock.json is in the image. It needs this line first: COPY package.json package-lock.json ./",
+      "The install step runs before package.json is in the image. It needs this line first: COPY package.json package-lock.json ./"
+     ],
+     "dockerfile": "FROM node:24-alpine AS build\nWORKDIR /src\nCOPY package.json ./\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY src/ ./src/\nRUN npm run build\nFROM node:24-alpine\nWORKDIR /app\nCOPY --from=build /src/dist ./dist\nCOPY package-lock.json ./\nCOPY package.json package-lock.json ./\nRUN npm ci --omit=dev\nUSER node\nEXPOSE 3500\nCMD [\"node\", \"dist/main.js\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "deno-server": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 16.1,
+   "model_seconds": 8.9,
+   "auto_fixes": 0,
+   "tokens_out": 71,
+   "advice": [
+    "pin-version"
+   ],
+   "image_mb": 262,
+   "history": [
+    {
+     "written": "FROM denoland/deno:latest\nWORKDIR /app\nCOPY deno.json ./\nRUN deno install\nCOPY main.ts ./\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"deno\", \"run\", \"--allow-net\", \"main.ts\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM denoland/deno:latest\nWORKDIR /app\nCOPY deno.json ./\nRUN deno install\nCOPY main.ts ./\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"deno\", \"run\", \"--allow-net\", \"main.ts\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "static-page": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 0.9,
+   "model_seconds": 0,
+   "auto_fixes": 0,
+   "tokens_out": 0,
+   "advice": [],
+   "image_mb": 102,
+   "history": [
+    {
+     "written": "FROM nginx:stable-alpine\nCOPY . /usr/share/nginx/html\nEXPOSE 80\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM nginx:stable-alpine\nCOPY . /usr/share/nginx/html\nEXPOSE 80\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "spring-boot-api": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 16.8,
+   "model_seconds": 12.8,
+   "auto_fixes": 4,
+   "tokens_out": 119,
+   "advice": [],
+   "image_mb": 497,
+   "history": [
+    {
+     "written": "FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /src\nCOPY pom.xml ./\nRUN mvn -B package -DskipTests\nCOPY src/main/java/com/example/greeting/GreetingApplication.java ./\nCOPY src/main/resources/application.properties ./\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/target/*.jar app.jar\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "auto_fixed": [
+      "This puts src/main/java/com/example/greeting/GreetingApplication.java directly into ./, without its folder, so the project cannot find it there. COPY . . keeps every file in its place.",
+      "This puts src/main/resources/application.properties directly into ./, without its folder, so the project cannot find it there. COPY . . keeps every file in its place.",
+      "The build runs before src/main/java/com/example/greeting/GreetingApplication.java is in the image. It needs this line first: COPY . .",
+      "USER app: no line before it creates this user. It needs this line first: RUN useradd --create-home app"
+     ],
+     "dockerfile": "FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /src\nCOPY pom.xml ./\nCOPY . .\nRUN mvn -B package -DskipTests\nCOPY . .\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/target/*.jar app.jar\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "php-guestbook": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 15.5,
+   "model_seconds": 14.4,
+   "auto_fixes": 0,
+   "tokens_out": 127,
+   "advice": [],
+   "image_mb": 753,
+   "history": [
+    {
+     "written": "FROM php:8.3-cli\nWORKDIR /app\nRUN apt-get update && apt-get install -y unzip && rm -rf /var/lib/apt/lists/*\nCOPY --from=composer:2 /usr/bin/composer /usr/bin/composer\nCOPY composer.json ./\nRUN composer install --no-dev --optimize-autoloader\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"php\", \"-S\", \"0.0.0.0:8000\", \"-t\", \"public\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM php:8.3-cli\nWORKDIR /app\nRUN apt-get update && apt-get install -y unzip && rm -rf /var/lib/apt/lists/*\nCOPY --from=composer:2 /usr/bin/composer /usr/bin/composer\nCOPY composer.json ./\nRUN composer install --no-dev --optimize-autoloader\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"php\", \"-S\", \"0.0.0.0:8000\", \"-t\", \"public\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  }
+ }
+}

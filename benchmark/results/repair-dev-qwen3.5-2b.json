@@ -1,0 +1,167 @@
+{
+ "task": "repair",
+ "split": "dev",
+ "model": "qwen3.5:2b",
+ "date": "2026-12-25",
+ "machine": "Linux, CPU only",
+ "passed": 6,
+ "first_attempt": 5,
+ "total": 6,
+ "results": {
+  "missing-system-package": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": false,
+   "attempts": 2,
+   "seconds": 22.4,
+   "model_seconds": 17.4,
+   "auto_fixes": 0,
+   "tokens_out": 118,
+   "advice": [],
+   "image_mb": 694,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"app:app\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"app:app\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN pip install --no-cache-dir -r requirements.txt\nError: pg_config executable not found.\npg_config is required to build psycopg2 from source.  Please add the directory\ncontaining pg_config to the $PATH or specify the full executable path with the\nFor further information please check the 'doc/src/install.rst' file (also at\n<https://www.psycopg.org/docs/install.html>).\n[end of output]"
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN apt-get update && apt-get install -y build-essential libpq-dev && rm -rf /var/lib/apt/lists/*\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"app:app\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN apt-get update && apt-get install -y build-essential libpq-dev && rm -rf /var/lib/apt/lists/*\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"app:app\"]\n",
+     "problem": null,
+     "cause": "The build process requires PostgreSQL development libraries (libpq-dev) and the build-essential package to compile psycopg2, which are missing from the slim Python image.",
+     "fix": "+ RUN apt-get update && apt-get install -y build-essential libpq-dev && rm -rf /var/lib/apt/lists/*"
+    }
+   ]
+  },
+  "old-base-image": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 1.0,
+   "model_seconds": 0,
+   "auto_fixes": 1,
+   "tokens_out": 0,
+   "advice": [],
+   "image_mb": 26,
+   "history": [
+    {
+     "written": "FROM golang:1.19-alpine AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -o /app/server .\nFROM alpine:3.23\nCOPY --from=build /app/server /app/server\nRUN adduser -D app\nUSER app\nEXPOSE 8080\nCMD [\"/app/server\"]\n",
+     "auto_fixed": [
+      "golang:1.19-alpine is too old. The project needs go 1.23 or newer (go.mod). Use golang:1.23-alpine."
+     ],
+     "dockerfile": "FROM golang:1.23-alpine AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -o /app/server .\nFROM alpine:3.23\nCOPY --from=build /app/server /app/server\nRUN adduser -D app\nUSER app\nEXPOSE 8080\nCMD [\"/app/server\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "user-never-created": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 1.2,
+   "model_seconds": 0,
+   "auto_fixes": 1,
+   "tokens_out": 0,
+   "advice": [],
+   "image_mb": 201,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "auto_fixed": [
+      "USER app: no line before it creates this user. It needs this line first: RUN useradd --create-home app"
+     ],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "only-reachable-inside": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 1.2,
+   "model_seconds": 0,
+   "auto_fixes": 1,
+   "tokens_out": 0,
+   "advice": [
+    "non-root"
+   ],
+   "image_mb": 201,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"127.0.0.1:5000\", \"app:app\"]\n",
+     "auto_fixed": [
+      "Inside a container the app must listen on 0.0.0.0. With 127.0.0.1 nobody outside the container can reach it."
+     ],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "invented-config-file": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 1.1,
+   "model_seconds": 0,
+   "auto_fixes": 1,
+   "tokens_out": 0,
+   "advice": [],
+   "image_mb": 102,
+   "history": [
+    {
+     "written": "FROM node:24-alpine AS build\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\nFROM nginx:stable-alpine\nCOPY nginx.conf /etc/nginx/conf.d/default.conf\nCOPY --from=build /app/dist /usr/share/nginx/html\nEXPOSE 80\n",
+     "auto_fixed": [
+      "COPY uses 'nginx.conf', but the project has no such file."
+     ],
+     "dockerfile": "FROM node:24-alpine AS build\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\nFROM nginx:stable-alpine\nCOPY --from=build /app/dist /usr/share/nginx/html\nEXPOSE 80\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "code-not-copied": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 2.0,
+   "model_seconds": 0,
+   "auto_fixes": 1,
+   "tokens_out": 0,
+   "advice": [],
+   "image_mb": 257,
+   "history": [
+    {
+     "written": "FROM node:24-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"src/server.js\"]\n",
+     "auto_fixed": [
+      "CMD runs src/server.js, but no COPY line brings it into the image. It needs this line: COPY . ."
+     ],
+     "dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"src/server.js\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  }
+ }
+}

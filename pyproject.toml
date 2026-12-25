@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docksmith"
+version = "0.1.0"
+description = "Writes, tests and repairs Dockerfiles with an open-weight language model on your own computer"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Shubh Agrawal" }]
+dependencies = [
+    "ollama>=0.4",
+    "psutil>=5.9",
+    "pydantic>=2.7",
+    "rich>=13",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+web = ["streamlit>=1.40"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.urls]
+Repository = "https://github.com/shubhxagrawal/docksmith"
+
+[project.scripts]
+docksmith = "docksmith.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 132
+target-version = "py311"
+extend-exclude = ["benchmark/projects"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I", "UP"]

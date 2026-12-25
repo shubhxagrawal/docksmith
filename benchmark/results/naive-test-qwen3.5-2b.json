@@ -1,0 +1,253 @@
+{
+ "task": "naive",
+ "split": "test",
+ "model": "qwen3.5:2b",
+ "date": "2026-12-25",
+ "machine": "Linux, CPU only",
+ "passed": 3,
+ "first_attempt": 3,
+ "total": 10,
+ "results": {
+  "fastapi-todo": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 14.5,
+   "model_seconds": 7.5,
+   "auto_fixes": 0,
+   "tokens_out": 78,
+   "advice": [],
+   "image_mb": 228,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY todo/ .\nEXPOSE 8000\nCMD [\"uvicorn\", \"todo.api:api\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 1).\n^^^^\n  File \"/usr/local/lib/python3.11/site-packages/uvicorn/server.py\", line 70, in serve\n    await self._serve(sockets)\n  File \"/usr/local/lib/python3.11/site-packages/uvicorn/server.py\", line 77, in _serve\n    config.load()\n  File \"/usr/local/lib/python3.11/site-packages/uvicorn/config.py\", line 435, in load\n    self.loaded_app = import_from_string(self.app)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/uvicorn/importer.py\", line 22, in import_from_string\n    raise exc from None\n  File \"/usr/local/lib/python3.11/site-packages/uvicorn/importer.py\", line 19, in import_from_string\n    module = importlib.import_module(module_str)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1126, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'todo'"
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "django-notes": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 11.5,
+   "model_seconds": 9.2,
+   "auto_fixes": 0,
+   "tokens_out": 88,
+   "advice": [],
+   "image_mb": 255,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY manage.py .\nCOPY notes/ ./notes/\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"--workers\", \"4\", \"notes.wsgi:application\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "streamlit-dashboard": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 11.5,
+   "model_seconds": 6.3,
+   "auto_fixes": 0,
+   "tokens_out": 69,
+   "advice": [],
+   "image_mb": 851,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY dashboard.py .\nEXPOSE 8501\nCMD [\"streamlit\", \"run\", \"--server.port=8501\", \"--server.headless=true\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 2).\nUsage: streamlit run [OPTIONS] TARGET [ARGS]...\nTry 'streamlit run --help' for help.\n\nError: Missing argument 'TARGET'."
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "typescript-api": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 11.9,
+   "model_seconds": 6.8,
+   "auto_fixes": 0,
+   "tokens_out": 53,
+   "advice": [],
+   "image_mb": 252,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "FROM node:22-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --only=production\nCOPY . .\nEXPOSE 4000\nCMD [\"node\", \"dist/index.js\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 1).\nnode:internal/modules/cjs/loader:1433\n  throw err;\n  ^\n\nError: Cannot find module '/app/dist/index.js'\n    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)\n    at Function._load (node:internal/modules/cjs/loader:1216:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:36:49 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v22.24.0"
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "ruby-sinatra": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 8.7,
+   "model_seconds": 5.7,
+   "auto_fixes": 0,
+   "tokens_out": 60,
+   "advice": [],
+   "image_mb": 0,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "FROM ruby:3.2-slim\nWORKDIR /app\nCOPY Gemfile Gemfile.lock ./\nRUN bundle install --path vendor/bundle --without development test\nCOPY . .\nEXPOSE 4567\nCMD [\"ruby\", \"app.rb\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: COPY Gemfile Gemfile.lock ./\nERROR: failed to calculate checksum of ref kko40tv5n0wwgw1ma5vixodbz::z135ksmn0p0vw8d9roqkt4dfp: \"/Gemfile.lock\": not found\nERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref kko40tv5n0wwgw1ma5vixodbz::z135ksmn0p0vw8d9roqkt4dfp: \"/Gemfile.lock\": not found"
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "python-worker": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 15.2,
+   "model_seconds": 5.9,
+   "auto_fixes": 0,
+   "tokens_out": 54,
+   "advice": [],
+   "image_mb": 206,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY main.py .\nEXPOSE 8000\nCMD [\"python\", \"main.py\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "opencv-api": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 25.4,
+   "model_seconds": 9.4,
+   "auto_fixes": 0,
+   "tokens_out": 73,
+   "advice": [],
+   "image_mb": 548,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app.py .\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 3).\n26, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1147, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 690, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 940, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/app/app.py\", line 1, in <module>\n    import cv2\n  File \"/usr/local/lib/python3.11/site-packages/cv2/__init__.py\", line 181, in <module>\n    bootstrap()\n  File \"/usr/local/lib/python3.11/site-packages/cv2/__init__.py\", line 153, in bootstrap\n    native_module = importlib.import_module(\"cv2\")\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nImportError: libGL.so.1: cannot open shared object file: No such file or directory\n[2026-12-25 12:45:45 +0000] [7] [INFO] Worker exiting (pid: 7)\n[2026-12-25 12:45:46 +0000] [1] [ERROR] Worker (pid:7) exited with code 3\n[2026-12-25 12:45:46 +0000] [1] [ERROR] Shutting down: Master\n[2026-12-25 12:45:46 +0000] [1] [ERROR] Reason: Worker failed to boot."
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "spring-notes": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 8.2,
+   "model_seconds": 7.3,
+   "auto_fixes": 0,
+   "tokens_out": 44,
+   "advice": [],
+   "image_mb": 0,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "FROM openjdk:17-jre-alpine\nWORKDIR /app\nCOPY target/classes/ app/\nEXPOSE 9000\nENTRYPOINT [\"java\", \"-jar\", \"app.jar\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: load metadata for docker.io/library/openjdk:17-jre-alpine\nERROR: docker.io/library/openjdk:17-jre-alpine: not found\nERROR: failed to build: failed to solve: openjdk:17-jre-alpine: failed to resolve source metadata for docker.io/library/openjdk:17-jre-alpine: docker.io/library/openjdk:17-jre-alpine: not found"
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "react-yarn": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 47.3,
+   "model_seconds": 33.9,
+   "auto_fixes": 0,
+   "tokens_out": 83,
+   "advice": [],
+   "image_mb": 103,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "FROM node:20-alpine AS builder\nWORKDIR /app\nCOPY package*.json ./\nRUN yarn install --frozen-lockfile\nCOPY . .\nRUN yarn build\nFROM nginx:alpine\nCOPY --from=builder /app/dist /usr/share/nginx/html\nEXPOSE 80\nCMD [\"nginx\", \"-g\", \"daemon off;\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "rust-server": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 18.6,
+   "model_seconds": 6.0,
+   "auto_fixes": 0,
+   "tokens_out": 48,
+   "advice": [],
+   "image_mb": 0,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "FROM rust:1.75\nWORKDIR /app\nCOPY Cargo.toml src/\nRUN cargo build --release\nEXPOSE 7000\nCMD [\"./target/release/rust-server\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN cargo build --release\nerror: could not find `Cargo.toml` in `/app` or any parent directory"
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  }
+ }
+}

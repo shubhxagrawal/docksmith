@@ -1,0 +1,358 @@
+{
+ "task": "write",
+ "split": "test",
+ "model": "qwen2.5-coder:1.5b",
+ "date": "2026-12-25",
+ "machine": "Linux, CPU only",
+ "passed": 8,
+ "first_attempt": 6,
+ "total": 10,
+ "results": {
+  "fastapi-todo": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": false,
+   "attempts": 2,
+   "seconds": 42.3,
+   "model_seconds": 28.6,
+   "auto_fixes": 0,
+   "tokens_out": 156,
+   "advice": [
+    "cache-order"
+   ],
+   "image_mb": 251,
+   "history": [
+    {
+     "written": "FROM python:3.11-slim\nWORKDIR /app\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"todo.api:api\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.11-slim\nWORKDIR /app\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"todo.api:api\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "problem": [
+      "docker run",
+      "The container could not start.\ndocker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: \"uvicorn\": executable file not found in $PATH\n\nRun 'docker run --help' for more information"
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM python:3.11-slim\nWORKDIR /app\nCOPY . .\nRUN pip install --no-cache-dir -r requirements.txt && apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"todo.api:api\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.11-slim\nWORKDIR /app\nCOPY . .\nRUN pip install --no-cache-dir -r requirements.txt && apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"todo.api:api\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "problem": null,
+     "cause": "The Dockerfile does not have the correct install command for the Python dependencies.",
+     "fix": "+ RUN pip install --no-cache-dir -r requirements.txt && apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*"
+    }
+   ]
+  },
+  "django-notes": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 12.4,
+   "model_seconds": 10.1,
+   "auto_fixes": 0,
+   "tokens_out": 89,
+   "advice": [],
+   "image_mb": 255,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"notes.wsgi:application\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"notes.wsgi:application\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "streamlit-dashboard": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 14.0,
+   "model_seconds": 8.5,
+   "auto_fixes": 0,
+   "tokens_out": 93,
+   "advice": [],
+   "image_mb": 851,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8501\nCMD [\"streamlit\", \"run\", \"dashboard.py\", \"--server.address=0.0.0.0\", \"--server.port=8501\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8501\nCMD [\"streamlit\", \"run\", \"dashboard.py\", \"--server.address=0.0.0.0\", \"--server.port=8501\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "typescript-api": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 18.1,
+   "model_seconds": 12.1,
+   "auto_fixes": 0,
+   "tokens_out": 97,
+   "advice": [],
+   "image_mb": 257,
+   "history": [
+    {
+     "written": "FROM node:24-alpine AS build\nWORKDIR /src\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\nFROM node:24-alpine\nWORKDIR /app\nCOPY --from=build /src/dist ./dist\nCOPY package*.json ./\nRUN npm ci --omit=dev\nUSER node\nEXPOSE 4000\nCMD [\"node\", \"dist/index.js\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM node:24-alpine AS build\nWORKDIR /src\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\nFROM node:24-alpine\nWORKDIR /app\nCOPY --from=build /src/dist ./dist\nCOPY package*.json ./\nRUN npm ci --omit=dev\nUSER node\nEXPOSE 4000\nCMD [\"node\", \"dist/index.js\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "ruby-sinatra": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 4,
+   "seconds": 49.4,
+   "model_seconds": 34.7,
+   "auto_fixes": 0,
+   "tokens_out": 243,
+   "advice": [],
+   "image_mb": 0,
+   "history": [
+    {
+     "written": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN bundle install\nCOPY app.rb ./\nRUN useradd --create-home app\nUSER app\nEXPOSE 4567\nCMD [\"bundle\", \"exec\", \"puma\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN bundle install\nCOPY app.rb ./\nRUN useradd --create-home app\nUSER app\nEXPOSE 4567\nCMD [\"bundle\", \"exec\", \"puma\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN bundle install\nGem::Ext::BuildError: ERROR: Failed to build gem native extension.\ncurrent directory: /usr/local/bundle/gems/nio4r-2.8.1/ext/nio4r\nCould not create Makefile due to some reason, probably lack of necessary\nlibraries and/or headers.  Check the mkmf.log file for more details.  You may\nAn error occurred while installing nio4r (2.8.1), and Bundler cannot continue.\nIn Gemfile:\npuma was resolved to 6.6.1, which depends on\nnio4r"
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN gem install nio4r --version '~> 2.7'\nCOPY app.rb ./\nRUN useradd --create-home app\nUSER app\nEXPOSE 4567\nCMD [\"bundle\", \"exec\", \"puma\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN gem install nio4r --version '~> 2.7'\nCOPY app.rb ./\nRUN useradd --create-home app\nUSER app\nEXPOSE 4567\nCMD [\"bundle\", \"exec\", \"puma\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN gem install nio4r --version '~> 2.7'\nERROR:  Error installing nio4r:\nERROR: Failed to build gem native extension.\ncurrent directory: /usr/local/bundle/gems/nio4r-2.8.1/ext/nio4r\nCould not create Makefile due to some reason, probably lack of necessary\nlibraries and/or headers.  Check the mkmf.log file for more details.  You may\n/usr/local/bundle/extensions/x86_64-linux/3.4.0/nio4r-2.8.1/mkmf.log\nGem files will remain installed in /usr/local/bundle/gems/nio4r-2.8.1 for inspection.\nResults logged to /usr/local/bundle/extensions/x86_64-linux/3.4.0/nio4r-2.8.1/gem_make.out"
+     ],
+     "cause": "The Gemfile specifies a version of nio4r that is not available in the slim image.",
+     "fix": "- RUN bundle install\n+ RUN gem install nio4r --version '~> 2.7'"
+    },
+    {
+     "written": "FROM ruby:3.4-slim\nWORKDIR /app\nRUN gem install nio4r --version '~> 2.7'\nCOPY app.rb ./\nRUN useradd --create-home app\nUSER app\nEXPOSE 4567\nCMD [\"bundle\", \"exec\", \"puma\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM ruby:3.4-slim\nWORKDIR /app\nRUN gem install nio4r --version '~> 2.7'\nCOPY app.rb ./\nRUN useradd --create-home app\nUSER app\nEXPOSE 4567\nCMD [\"bundle\", \"exec\", \"puma\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN gem install nio4r --version '~> 2.7'\nERROR:  Error installing nio4r:\nERROR: Failed to build gem native extension.\ncurrent directory: /usr/local/bundle/gems/nio4r-2.8.1/ext/nio4r\nCould not create Makefile due to some reason, probably lack of necessary\nlibraries and/or headers.  Check the mkmf.log file for more details.  You may\n/usr/local/bundle/extensions/x86_64-linux/3.4.0/nio4r-2.8.1/mkmf.log\nGem files will remain installed in /usr/local/bundle/gems/nio4r-2.8.1 for inspection.\nResults logged to /usr/local/bundle/extensions/x86_64-linux/3.4.0/nio4r-2.8.1/gem_make.out"
+     ],
+     "cause": "The project has no setup.sh.",
+     "fix": "- COPY Gemfile ./"
+    },
+    {
+     "written": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN apt-get update && apt-get install -y libssl-dev && rm -rf /var/lib/apt/lists/*\nRUN gem install nio4r --version '~> 2.7'\nCOPY app.rb ./\nRUN useradd --create-home app\nUSER app\nEXPOSE 4567\nCMD [\"bundle\", \"exec\", \"puma\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN apt-get update && apt-get install -y libssl-dev && rm -rf /var/lib/apt/lists/*\nRUN gem install nio4r --version '~> 2.7'\nCOPY app.rb ./\nRUN useradd --create-home app\nUSER app\nEXPOSE 4567\nCMD [\"bundle\", \"exec\", \"puma\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN gem install nio4r --version '~> 2.7'\nERROR:  Error installing nio4r:\nERROR: Failed to build gem native extension.\ncurrent directory: /usr/local/bundle/gems/nio4r-2.8.1/ext/nio4r\nCould not create Makefile due to some reason, probably lack of necessary\nlibraries and/or headers.  Check the mkmf.log file for more details.  You may\n/usr/local/bundle/extensions/x86_64-linux/3.4.0/nio4r-2.8.1/mkmf.log\nGem files will remain installed in /usr/local/bundle/gems/nio4r-2.8.1 for inspection.\nResults logged to /usr/local/bundle/extensions/x86_64-linux/3.4.0/nio4r-2.8.1/gem_make.out"
+     ],
+     "cause": "The build needs libssl-dev, which is not installed.",
+     "fix": "+ RUN apt-get update && apt-get install -y libssl-dev && rm -rf /var/lib/apt/lists/*"
+    }
+   ]
+  },
+  "python-worker": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 12.0,
+   "model_seconds": 5.1,
+   "auto_fixes": 0,
+   "tokens_out": 60,
+   "advice": [],
+   "image_mb": 193,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nCMD [\"python\", \"main.py\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nCMD [\"python\", \"main.py\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "opencv-api": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": false,
+   "attempts": 4,
+   "seconds": 119.4,
+   "model_seconds": 56.2,
+   "auto_fixes": 1,
+   "tokens_out": 273,
+   "advice": [],
+   "image_mb": 955,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 3).\n 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1387, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1360, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1331, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 935, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 999, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/app/app.py\", line 1, in <module>\n    import cv2\n  File \"/usr/local/lib/python3.12/site-packages/cv2/__init__.py\", line 181, in <module>\n    bootstrap()\n  File \"/usr/local/lib/python3.12/site-packages/cv2/__init__.py\", line 153, in bootstrap\n    native_module = importlib.import_module(\"cv2\")\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/importlib/__init__.py\", line 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nImportError: libGL.so.1: cannot open shared object file: No such file or directory\n[2026-12-25 12:57:05 +0000] [7] [INFO] Worker exiting (pid: 7)\n[2026-12-25 12:57:05 +0000] [1] [ERROR] Worker (pid:7) exited with code 3\n[2026-12-25 12:57:05 +0000] [1] [ERROR] Shutting down: Master\n[2026-12-25 12:57:05 +0000] [1] [ERROR] Reason: Worker failed to boot."
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nRUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nRUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 3).\n 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1387, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1360, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1331, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 935, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 999, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/app/app.py\", line 1, in <module>\n    import cv2\n  File \"/usr/local/lib/python3.12/site-packages/cv2/__init__.py\", line 181, in <module>\n    bootstrap()\n  File \"/usr/local/lib/python3.12/site-packages/cv2/__init__.py\", line 153, in bootstrap\n    native_module = importlib.import_module(\"cv2\")\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/importlib/__init__.py\", line 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nImportError: libGL.so.1: cannot open shared object file: No such file or directory\n[2026-12-25 12:57:40 +0000] [7] [INFO] Worker exiting (pid: 7)\n[2026-12-25 12:57:40 +0000] [1] [ERROR] Worker (pid:7) exited with code 3\n[2026-12-25 12:57:40 +0000] [1] [ERROR] Shutting down: Master\n[2026-12-25 12:57:40 +0000] [1] [ERROR] Reason: Worker failed to boot."
+     ],
+     "cause": "The project has no setup.sh.",
+     "fix": "+ RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*"
+    },
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nRUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "auto_fixed": [
+      "The install step runs before requirements.txt is in the image. It needs this line first: COPY requirements.txt ./"
+     ],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nRUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 3).\n 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1387, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1360, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1331, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 935, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 999, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/app/app.py\", line 1, in <module>\n    import cv2\n  File \"/usr/local/lib/python3.12/site-packages/cv2/__init__.py\", line 181, in <module>\n    bootstrap()\n  File \"/usr/local/lib/python3.12/site-packages/cv2/__init__.py\", line 153, in bootstrap\n    native_module = importlib.import_module(\"cv2\")\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/importlib/__init__.py\", line 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nImportError: libGL.so.1: cannot open shared object file: No such file or directory\n[2026-12-25 12:58:02 +0000] [8] [INFO] Worker exiting (pid: 8)\n[2026-12-25 12:58:02 +0000] [1] [ERROR] Worker (pid:8) exited with code 3\n[2026-12-25 12:58:02 +0000] [1] [ERROR] Shutting down: Master\n[2026-12-25 12:58:02 +0000] [1] [ERROR] Reason: Worker failed to boot."
+     ],
+     "cause": "The project has no setup.sh.",
+     "fix": ""
+    },
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nRUN apt-get update && apt-get install -y libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*\nRUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nRUN apt-get update && apt-get install -y libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*\nRUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "problem": null,
+     "cause": "The project is missing the necessary system packages and dependencies.",
+     "fix": "+ RUN apt-get update && apt-get install -y libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*"
+    }
+   ]
+  },
+  "spring-notes": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 25.7,
+   "model_seconds": 14.0,
+   "auto_fixes": 1,
+   "tokens_out": 115,
+   "advice": [],
+   "image_mb": 467,
+   "history": [
+    {
+     "written": "FROM maven:3.9-eclipse-temurin-17 AS build\nWORKDIR /src\nCOPY pom.xml ./\nRUN mvn -B package -DskipTests\nCOPY . .\nRUN mvn clean install\nFROM eclipse-temurin:17-jre\nWORKDIR /app\nCOPY --from=build /src/target/*.jar app.jar\nRUN useradd --create-home app\nUSER app\nEXPOSE 9000\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "auto_fixed": [
+      "The build runs before src/main/java/com/example/notes/NotesApplication.java is in the image. It needs this line first: COPY . ."
+     ],
+     "dockerfile": "FROM maven:3.9-eclipse-temurin-17 AS build\nWORKDIR /src\nCOPY pom.xml ./\nCOPY . .\nRUN mvn -B package -DskipTests\nCOPY . .\nRUN mvn clean install\nFROM eclipse-temurin:17-jre\nWORKDIR /app\nCOPY --from=build /src/target/*.jar app.jar\nRUN useradd --create-home app\nUSER app\nEXPOSE 9000\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "react-yarn": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 10.4,
+   "model_seconds": 9.2,
+   "auto_fixes": 0,
+   "tokens_out": 80,
+   "advice": [],
+   "image_mb": 102,
+   "history": [
+    {
+     "written": "FROM node:24-alpine AS build\nWORKDIR /src\nCOPY package.json yarn.lock ./\nRUN yarn install --frozen-lockfile\nCOPY . .\nRUN yarn run build\nFROM nginx:stable-alpine\nWORKDIR /usr/share/nginx/html\nCOPY --from=build /src/dist /usr/share/nginx/html\nEXPOSE 80\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM node:24-alpine AS build\nWORKDIR /src\nCOPY package.json yarn.lock ./\nRUN yarn install --frozen-lockfile\nCOPY . .\nRUN yarn run build\nFROM nginx:stable-alpine\nWORKDIR /usr/share/nginx/html\nCOPY --from=build /src/dist /usr/share/nginx/html\nEXPOSE 80\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "rust-server": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 4,
+   "seconds": 46.8,
+   "model_seconds": 36.2,
+   "auto_fixes": 2,
+   "tokens_out": 250,
+   "advice": [],
+   "image_mb": 0,
+   "history": [
+    {
+     "written": "FROM rust:1-slim\nWORKDIR /app\nCOPY Cargo.toml src/main.rs .\nRUN cargo install\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 7000\nCMD [\"cargo\", \"run\"]\n",
+     "auto_fixed": [
+      "This puts src/main.rs directly into ., without its folder, so the project cannot find it there. COPY . . keeps every file in its place."
+     ],
+     "dockerfile": "FROM rust:1-slim\nWORKDIR /app\nRUN cargo install\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 7000\nCMD [\"cargo\", \"run\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN cargo install\nerror: `/app` is not a crate root; specify a crate to install from crates.io, or use --path or --git to specify an alternate source"
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM rust:1-slim\nWORKDIR /app\nRUN cargo install\nCOPY Cargo.toml .\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 7000\nCMD [\"cargo\", \"run\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM rust:1-slim\nWORKDIR /app\nRUN cargo install\nCOPY Cargo.toml .\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 7000\nCMD [\"cargo\", \"run\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN cargo install\nerror: `/app` is not a crate root; specify a crate to install from crates.io, or use --path or --git to specify an alternate source"
+     ],
+     "cause": "The Dockerfile is missing the `COPY Cargo.toml .` line.",
+     "fix": "+ COPY Cargo.toml ."
+    },
+    {
+     "written": "FROM rust:1-slim\nWORKDIR /app\nRUN cargo install --path=.\nRUN cargo install\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 7000\nCMD [\"cargo\", \"run\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM rust:1-slim\nWORKDIR /app\nRUN cargo install --path=.\nRUN cargo install\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 7000\nCMD [\"cargo\", \"run\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN cargo install --path=.\nerror: `/app` does not contain a Cargo.toml file. --path must point to a directory containing a Cargo.toml file."
+     ],
+     "cause": "The Dockerfile is missing the `--path` or `--git` flag to specify the location of the Cargo.toml file.",
+     "fix": "+ RUN cargo install --path=."
+    },
+    {
+     "written": "FROM rust:1-slim\nWORKDIR /app\nRUN cargo install --path=.\nRUN cargo install --path=. && cargo build\nCOPY src/main.rs .\nRUN useradd --create-home app\nUSER app\nEXPOSE 7000\nCMD [\"cargo\", \"run\"]\n",
+     "auto_fixed": [
+      "This puts src/main.rs directly into ., without its folder, so the project cannot find it there. COPY . . keeps every file in its place."
+     ],
+     "dockerfile": "FROM rust:1-slim\nWORKDIR /app\nRUN cargo install --path=.\nRUN cargo install --path=. && cargo build\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 7000\nCMD [\"cargo\", \"run\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN cargo install --path=.\nerror: `/app` does not contain a Cargo.toml file. --path must point to a directory containing a Cargo.toml file."
+     ],
+     "cause": "The Dockerfile is missing the necessary steps to compile and run the Rust application.",
+     "fix": "- RUN cargo install\n+ RUN cargo install --path=. && cargo build"
+    }
+   ]
+  }
+ }
+}

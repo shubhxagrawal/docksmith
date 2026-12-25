@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+.env
+.idea/
+.vscode/
+
+# Files DockSmith writes into the sample projects while you try it out
+benchmark/projects/*/Dockerfile
+benchmark/projects/*/Dockerfile.docksmith
+benchmark/projects/*/.dockerignore

@@ -1,0 +1,496 @@
+{
+ "task": "repair",
+ "split": "test",
+ "model": "qwen3.5:2b",
+ "date": "2026-12-25",
+ "machine": "Linux, CPU only",
+ "passed": 9,
+ "first_attempt": 3,
+ "total": 12,
+ "results": {
+  "python-too-old": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 2.2,
+   "model_seconds": 0,
+   "auto_fixes": 1,
+   "tokens_out": 0,
+   "advice": [],
+   "image_mb": 228,
+   "history": [
+    {
+     "written": "FROM python:3.8-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"todo.api:api\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "auto_fixed": [
+      "python:3.8-slim is too old. The project needs python 3.11 or newer (.python-version). Use python:3.11-slim."
+     ],
+     "dockerfile": "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"todo.api:api\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "wrong-module-name": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": false,
+   "attempts": 4,
+   "seconds": 55.4,
+   "model_seconds": 48.5,
+   "auto_fixes": 2,
+   "tokens_out": 338,
+   "advice": [],
+   "image_mb": 228,
+   "history": [
+    {
+     "written": "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 1).\nERROR:    Error loading ASGI app. Could not import module \"main\"."
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 1).\nERROR:    Error loading ASGI app. Could not import module \"main\"."
+     ],
+     "cause": "The start command references 'main:app' but the FILES list does not contain a 'main.py' file, causing the ASGI app to fail during import.",
+     "fix": "- COPY . ."
+    },
+    {
+     "written": "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY todo/ .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\n",
+     "auto_fixed": [
+      "The last stage has no CMD, so the container would not start the app."
+     ],
+     "dockerfile": "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY todo/ .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"todo.api:api\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 1).\n^^^^\n  File \"/usr/local/lib/python3.11/site-packages/uvicorn/server.py\", line 70, in serve\n    await self._serve(sockets)\n  File \"/usr/local/lib/python3.11/site-packages/uvicorn/server.py\", line 77, in _serve\n    config.load()\n  File \"/usr/local/lib/python3.11/site-packages/uvicorn/config.py\", line 435, in load\n    self.loaded_app = import_from_string(self.app)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/uvicorn/importer.py\", line 22, in import_from_string\n    raise exc from None\n  File \"/usr/local/lib/python3.11/site-packages/uvicorn/importer.py\", line 19, in import_from_string\n    module = importlib.import_module(module_str)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1126, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'todo'"
+     ],
+     "cause": "The start command references 'main:app' but the actual module is named 'api'.",
+     "fix": "- COPY . .\n+ COPY todo/ .\n- CMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n+ CMD [\"uvicorn\", \"todo.api:api\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+    },
+    {
+     "written": "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"todo.api:api\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "auto_fixed": [
+      "CMD runs todo/api.py, but no COPY line brings it into the image. It needs this line: COPY . ."
+     ],
+     "dockerfile": "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"uvicorn\", \"todo.api:api\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "problem": null,
+     "cause": "The `todo/` directory is being copied as a relative path, so the files are placed directly in the root of the image instead of inside their intended subdirectories.",
+     "fix": "- COPY todo/ .\n+ COPY . ."
+    }
+   ]
+  },
+  "django-code-not-copied": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 2.5,
+   "model_seconds": 0,
+   "auto_fixes": 1,
+   "tokens_out": 0,
+   "advice": [],
+   "image_mb": 255,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"notes.wsgi:application\"]\n",
+     "auto_fixed": [
+      "CMD runs notes/wsgi.py, but no COPY line brings it into the image. It needs this line: COPY . ."
+     ],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:8000\", \"notes.wsgi:application\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "wrong-start-command": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 4,
+   "seconds": 68.4,
+   "model_seconds": 57.8,
+   "auto_fixes": 2,
+   "tokens_out": 376,
+   "advice": [],
+   "image_mb": 0,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8501\nCMD [\"python\", \"dashboard.py\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8501\nCMD [\"python\", \"dashboard.py\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 0).\n2026-12-25 12:48:07.382 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-12-25 12:48:07.431 \n  \u001b[33m\u001b[1mWarning:\u001b[0m to view this Streamlit app on a browser, run it with the following\n  command:\n\n    streamlit run dashboard.py [ARGUMENTS]\n2026-12-25 12:48:07.431 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-12-25 12:48:07.708 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-12-25 12:48:07.708 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode."
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY streamlit .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8501\nCMD [\"python\", \"dashboard.py\"]\n",
+     "auto_fixed": [
+      "COPY uses 'streamlit', but the project has no such file."
+     ],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8501\nCMD [\"python\", \"dashboard.py\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 0).\n2026-12-25 12:48:25.955 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-12-25 12:48:25.985 \n  \u001b[33m\u001b[1mWarning:\u001b[0m to view this Streamlit app on a browser, run it with the following\n  command:\n\n    streamlit run dashboard.py [ARGUMENTS]\n2026-12-25 12:48:25.985 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-12-25 12:48:26.176 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.\n2026-12-25 12:48:26.176 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode."
+     ],
+     "cause": "Streamlit requires a ScriptRunContext to execute the app, which is missing because the Dockerfile does not copy the `streamlit` binary or any necessary runtime dependencies into the container.",
+     "fix": "+ RUN pip install --no-cache-dir -r requirements.txt"
+    },
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nRUN streamlit run dashboard.py --server.address=0.0.0.0 --server.port=8501\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8501\nCMD [\"python\", \"dashboard.py\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nRUN streamlit run dashboard.py --server.address=0.0.0.0 --server.port=8501\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8501\nCMD [\"python\", \"dashboard.py\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN streamlit run dashboard.py --server.address=0.0.0.0 --server.port=8501\nUsage: streamlit run [OPTIONS] TARGET [ARGS]...\nTry 'streamlit run --help' for help.\nError: Invalid value: File does not exist: dashboard.py"
+     ],
+     "cause": "Streamlit requires a ScriptRunContext to be initialized when running in bare mode, which is missing because the `streamlit` binary is not installed and the context is not created.",
+     "fix": "+ RUN streamlit run dashboard.py --server.address=0.0.0.0 --server.port=8501"
+    },
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nRUN streamlit run dashboard.py --server.address=0.0.0.0 --server.port=8501\nRUN pip install --no-cache-dir -r requirements.txt\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8501\nCMD [\"python\", \"dashboard.py\"]\n",
+     "auto_fixed": [
+      "The install step runs before requirements.txt is in the image. It needs this line first: COPY requirements.txt ./"
+     ],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nRUN streamlit run dashboard.py --server.address=0.0.0.0 --server.port=8501\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 8501\nCMD [\"python\", \"dashboard.py\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN streamlit run dashboard.py --server.address=0.0.0.0 --server.port=8501\n/bin/sh: 1: streamlit: not found"
+     ],
+     "cause": "Streamlit requires the `streamlit` package to be installed via pip, but the provided requirements.txt only lists `pandas`; therefore, the command fails to start.",
+     "fix": "+ RUN streamlit run dashboard.py --server.address=0.0.0.0 --server.port=8501\n- COPY requirements.txt .\n+ COPY requirements.txt ./"
+    }
+   ]
+  },
+  "typescript-not-compiled": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": false,
+   "attempts": 2,
+   "seconds": 24.9,
+   "model_seconds": 14.2,
+   "auto_fixes": 1,
+   "tokens_out": 84,
+   "advice": [
+    "cache-order"
+   ],
+   "image_mb": 339,
+   "history": [
+    {
+     "written": "FROM node:24-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nUSER node\nEXPOSE 4000\nCMD [\"node\", \"dist/index.js\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nUSER node\nEXPOSE 4000\nCMD [\"node\", \"dist/index.js\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 1).\nnode:internal/modules/cjs/loader:1580\n  throw err;\n  ^\n\nError: Cannot find module '/app/dist/index.js'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1343:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.24.0"
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM node:24-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci && npm run build\nRUN npm ci\nCOPY . .\nUSER node\nEXPOSE 4000\nCMD [\"node\", \"dist/index.js\"]\n",
+     "auto_fixed": [
+      "The build runs before src/index.ts is in the image. It needs this line first: COPY . ."
+     ],
+     "dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nCOPY . .\nRUN npm ci && npm run build\nRUN npm ci\nCOPY . .\nUSER node\nEXPOSE 4000\nCMD [\"node\", \"dist/index.js\"]\n",
+     "problem": null,
+     "cause": "The build command is missing, so the `dist` directory does not exist and the start command fails to find the executable.",
+     "fix": "+ COPY . .\n+ RUN npm ci && npm run build"
+    }
+   ]
+  },
+  "folder-does-not-exist": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": false,
+   "attempts": 2,
+   "seconds": 26.4,
+   "model_seconds": 24.4,
+   "auto_fixes": 1,
+   "tokens_out": 151,
+   "advice": [],
+   "image_mb": 102,
+   "history": [
+    {
+     "written": "FROM nginx:stable-alpine\nCOPY public/ /usr/share/nginx/html/\nEXPOSE 80\n",
+     "auto_fixed": [
+      "COPY uses 'public', but the project has no such file."
+     ],
+     "dockerfile": "FROM nginx:stable-alpine\nEXPOSE 80\n",
+     "problem": [
+      "docker run",
+      "nginx shows its own welcome page, not this project. The files must be copied to /usr/share/nginx/html itself, not to a folder inside it."
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM nginx:stable-alpine\nCOPY index.html /usr/share/nginx/html/\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM nginx:stable-alpine\nCOPY index.html /usr/share/nginx/html/\n",
+     "problem": null,
+     "cause": "The Dockerfile copies files to the wrong location (/usr/share/nginx/html) instead of the default nginx static file directory.",
+     "fix": "- EXPOSE 80\n+ COPY index.html /usr/share/nginx/html/"
+    }
+   ]
+  },
+  "image-does-not-exist": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": false,
+   "attempts": 2,
+   "seconds": 33.0,
+   "model_seconds": 27.6,
+   "auto_fixes": 0,
+   "tokens_out": 151,
+   "advice": [],
+   "image_mb": 497,
+   "history": [
+    {
+     "written": "FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /src\nCOPY . .\nRUN mvn -B package -DskipTests\nFROM openjdk:21-jre-slim\nWORKDIR /app\nCOPY --from=build /src/target/*.jar app.jar\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /src\nCOPY . .\nRUN mvn -B package -DskipTests\nFROM openjdk:21-jre-slim\nWORKDIR /app\nCOPY --from=build /src/target/*.jar app.jar\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: load metadata for docker.io/library/openjdk:21-jre-slim\nERROR: docker.io/library/openjdk:21-jre-slim: not found\nERROR: failed to build: failed to solve: openjdk:21-jre-slim: failed to resolve source metadata for docker.io/library/openjdk:21-jre-slim: docker.io/library/openjdk:21-jre-slim: not found"
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /src\nCOPY . .\nRUN mvn -B package -DskipTests\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/target/*.jar app.jar\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /src\nCOPY . .\nRUN mvn -B package -DskipTests\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/target/*.jar app.jar\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "problem": null,
+     "cause": "The build command references `openjdk:21-jre-slim`, which does not exist; the FACTS specify using `eclipse-temurin:21-jre` instead.",
+     "fix": "- FROM openjdk:21-jre-slim\n+ FROM eclipse-temurin:21-jre"
+    }
+   ]
+  },
+  "wrong-jar-name": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 4,
+   "seconds": 65.6,
+   "model_seconds": 40.3,
+   "auto_fixes": 1,
+   "tokens_out": 306,
+   "advice": [],
+   "image_mb": 458,
+   "history": [
+    {
+     "written": "FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /src\nCOPY . .\nRUN mvn -B package -DskipTests\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/target/app.jar app.jar\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /src\nCOPY . .\nRUN mvn -B package -DskipTests\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/target/app.jar app.jar\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: COPY --from=build /src/target/app.jar app.jar\nERROR: failed to calculate checksum of ref kko40tv5n0wwgw1ma5vixodbz::d7a4mf5sxzlgmwogthe1jp8s5: \"/src/target/app.jar\": not found\nERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref kko40tv5n0wwgw1ma5vixodbz::d7a4mf5sxzlgmwogthe1jp8s5: \"/src/target/app.jar\": not found"
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM maven:3.9-eclipse-temurin-21 AS build\nRUN mvn -B package -DskipTests\nWORKDIR /src\nCOPY . .\nRUN mvn -B package -DskipTests\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/target/app.jar app.jar\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "auto_fixed": [
+      "The build runs before src/main/java/com/example/greeting/GreetingApplication.java is in the image. It needs this line first: COPY . ."
+     ],
+     "dockerfile": "FROM maven:3.9-eclipse-temurin-21 AS build\nCOPY . .\nRUN mvn -B package -DskipTests\nWORKDIR /src\nCOPY . .\nRUN mvn -B package -DskipTests\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/target/app.jar app.jar\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: COPY --from=build /src/target/app.jar app.jar\nERROR: failed to calculate checksum of ref kko40tv5n0wwgw1ma5vixodbz::pjzufy4ofvyvuf5n4xbf23z5b: \"/src/target/app.jar\": not found\nERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref kko40tv5n0wwgw1ma5vixodbz::pjzufy4ofvyvuf5n4xbf23z5b: \"/src/target/app.jar\": not found"
+     ],
+     "cause": "The build stage is missing the `RUN mvn package` command to generate the JAR file before copying it to the final stage.",
+     "fix": "+ COPY . .\n+ RUN mvn -B package -DskipTests"
+    },
+    {
+     "written": "FROM maven:3.9-eclipse-temurin-21 AS build\nCOPY . .\nRUN mvn -B package -DskipTests\nWORKDIR /src\nCOPY . .\nRUN mvn -B package -DskipTests\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM maven:3.9-eclipse-temurin-21 AS build\nCOPY . .\nRUN mvn -B package -DskipTests\nWORKDIR /src\nCOPY . .\nRUN mvn -B package -DskipTests\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 1).\nError: Unable to access jarfile app.jar"
+     ],
+     "cause": "The build stage fails because the final stage does not copy the packaged JAR file from the build stage, causing a missing artifact reference during the final image construction.",
+     "fix": "- COPY --from=build /src/target/app.jar app.jar"
+    },
+    {
+     "written": "FROM maven:3.9-eclipse-temurin-21 AS build\nCOPY . .\nRUN mvn -B dependency:copy-dependencies -DoutputDirectory=target/dependencies && RUN mvn -B package -DskipTests\nRUN mvn -B package -DskipTests\nWORKDIR /src\nCOPY . .\nRUN mvn -B package -DskipTests\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM maven:3.9-eclipse-temurin-21 AS build\nCOPY . .\nRUN mvn -B dependency:copy-dependencies -DoutputDirectory=target/dependencies && RUN mvn -B package -DskipTests\nRUN mvn -B package -DskipTests\nWORKDIR /src\nCOPY . .\nRUN mvn -B package -DskipTests\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nRUN useradd --create-home app\nUSER app\nEXPOSE 8081\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 1).\nError: Unable to access jarfile app.jar"
+     ],
+     "cause": "The build stage fails because Maven cannot find the dependencies defined in pom.xml, resulting in an empty or corrupted JAR that cannot be packaged.",
+     "fix": "+ RUN mvn -B dependency:copy-dependencies -DoutputDirectory=target/dependencies && RUN mvn -B package -DskipTests"
+    }
+   ]
+  },
+  "no-compiler-for-gem": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 4,
+   "seconds": 116.6,
+   "model_seconds": 60.5,
+   "auto_fixes": 0,
+   "tokens_out": 331,
+   "advice": [
+    "non-root"
+   ],
+   "image_mb": 0,
+   "history": [
+    {
+     "written": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN bundle install\nCOPY . .\nEXPOSE 4567\nCMD [\"ruby\", \"app.rb\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN bundle install\nCOPY . .\nEXPOSE 4567\nCMD [\"ruby\", \"app.rb\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN bundle install\nGem::Ext::BuildError: ERROR: Failed to build gem native extension.\ncurrent directory: /usr/local/bundle/gems/nio4r-2.8.1/ext/nio4r\nCould not create Makefile due to some reason, probably lack of necessary\nlibraries and/or headers.  Check the mkmf.log file for more details.  You may\nAn error occurred while installing nio4r (2.8.1), and Bundler cannot continue.\nIn Gemfile:\npuma was resolved to 6.6.1, which depends on\nnio4r"
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN apt-get update && apt-get install -y libruby-dev pkg-config build-essential && rm -rf /var/lib/apt/lists/*\nRUN bundle install\nCOPY . .\nEXPOSE 4567\nCMD [\"ruby\", \"app.rb\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN apt-get update && apt-get install -y libruby-dev pkg-config build-essential && rm -rf /var/lib/apt/lists/*\nRUN bundle install\nCOPY . .\nEXPOSE 4567\nCMD [\"ruby\", \"app.rb\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN apt-get update && apt-get install -y libruby-dev pkg-config build-essential && rm -rf /var/lib/apt/lists/*\nBuilding dependency tree...\nReading state information...\nE: Unable to locate package libruby-dev"
+     ],
+     "cause": "The Gemfile specifies puma and rackup, which require native C extensions (like nio4r) that are not available in the slim Ruby image without system dependencies.",
+     "fix": "+ RUN apt-get update && apt-get install -y libruby-dev pkg-config build-essential && rm -rf /var/lib/apt/lists/*"
+    },
+    {
+     "written": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN bundle install\nCOPY . .\nEXPOSE 4567\nCMD [\"ruby\", \"app.rb\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN bundle install\nCOPY . .\nEXPOSE 4567\nCMD [\"ruby\", \"app.rb\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN bundle install\nGem::Ext::BuildError: ERROR: Failed to build gem native extension.\ncurrent directory: /usr/local/bundle/gems/nio4r-2.8.1/ext/nio4r\nCould not create Makefile due to some reason, probably lack of necessary\nlibraries and/or headers.  Check the mkmf.log file for more details.  You may\nAn error occurred while installing nio4r (2.8.1), and Bundler cannot continue.\nIn Gemfile:\npuma was resolved to 6.6.1, which depends on\nnio4r"
+     ],
+     "cause": "The package 'libruby-dev' is not available in the standard Ubuntu/Debian repositories used by the slim Ruby image.",
+     "fix": "- RUN apt-get update && apt-get install -y libruby-dev pkg-config build-essential && rm -rf /var/lib/apt/lists/*"
+    },
+    {
+     "written": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN apt-get update && apt-get install -y libv8-dev libpq-dev libreadline-dev zlib1g-dev && rm -rf /var/lib/apt/lists/*\nRUN bundle install\nCOPY . .\nEXPOSE 4567\nCMD [\"ruby\", \"app.rb\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM ruby:3.4-slim\nWORKDIR /app\nCOPY Gemfile ./\nRUN apt-get update && apt-get install -y libv8-dev libpq-dev libreadline-dev zlib1g-dev && rm -rf /var/lib/apt/lists/*\nRUN bundle install\nCOPY . .\nEXPOSE 4567\nCMD [\"ruby\", \"app.rb\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN bundle install\nGem::Ext::BuildError: ERROR: Failed to build gem native extension.\ncurrent directory: /usr/local/bundle/gems/nio4r-2.8.1/ext/nio4r\nCould not create Makefile due to some reason, probably lack of necessary\nlibraries and/or headers.  Check the mkmf.log file for more details.  You may\nAn error occurred while installing nio4r (2.8.1), and Bundler cannot continue.\nIn Gemfile:\npuma was resolved to 6.6.1, which depends on\nnio4r"
+     ],
+     "cause": "The Gemfile depends on the 'puma' gem, which requires native C libraries and headers that are not present in the base Ruby image.",
+     "fix": "+ RUN apt-get update && apt-get install -y libv8-dev libpq-dev libreadline-dev zlib1g-dev && rm -rf /var/lib/apt/lists/*"
+    }
+   ]
+  },
+  "missing-graphics-library": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": false,
+   "attempts": 2,
+   "seconds": 29.7,
+   "model_seconds": 21.1,
+   "auto_fixes": 0,
+   "tokens_out": 120,
+   "advice": [],
+   "image_mb": 932,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 3).\n 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1387, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1360, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1331, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 935, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 999, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/app/app.py\", line 1, in <module>\n    import cv2\n  File \"/usr/local/lib/python3.12/site-packages/cv2/__init__.py\", line 181, in <module>\n    bootstrap()\n  File \"/usr/local/lib/python3.12/site-packages/cv2/__init__.py\", line 153, in bootstrap\n    native_module = importlib.import_module(\"cv2\")\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/importlib/__init__.py\", line 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nImportError: libGL.so.1: cannot open shared object file: No such file or directory\n[2026-12-25 12:53:39 +0000] [7] [INFO] Worker exiting (pid: 7)\n[2026-12-25 12:53:39 +0000] [1] [ERROR] Worker (pid:7) exited with code 3\n[2026-12-25 12:53:39 +0000] [1] [ERROR] Shutting down: Master\n[2026-12-25 12:53:39 +0000] [1] [ERROR] Reason: Worker failed to boot."
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN apt-get update && apt-get install -y libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN apt-get update && apt-get install -y libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nEXPOSE 5000\nCMD [\"gunicorn\", \"--bind\", \"0.0.0.0:5000\", \"app:app\"]\n",
+     "problem": null,
+     "cause": "The application requires the system OpenGL library (libGL.so.1) which is missing on the slim Python image, causing a runtime import error.",
+     "fix": "+ RUN apt-get update && apt-get install -y libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*"
+    }
+   ]
+  },
+  "wrong-file-name": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 7.0,
+   "model_seconds": 0,
+   "auto_fixes": 1,
+   "tokens_out": 0,
+   "advice": [],
+   "image_mb": 193,
+   "history": [
+    {
+     "written": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nCMD [\"python\", \"worker.py\"]\n",
+     "auto_fixed": [
+      "CMD runs 'worker.py', but the project has no such file."
+     ],
+     "dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home app\nUSER app\nCMD [\"python\", \"main.py\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "apt-on-alpine": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": false,
+   "attempts": 2,
+   "seconds": 10.5,
+   "model_seconds": 8.7,
+   "auto_fixes": 0,
+   "tokens_out": 75,
+   "advice": [],
+   "image_mb": 257,
+   "history": [
+    {
+     "written": "FROM node:24-alpine\nRUN apt-get update && apt-get install -y curl\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"src/server.js\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM node:24-alpine\nRUN apt-get update && apt-get install -y curl\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"src/server.js\"]\n",
+     "problem": [
+      "check",
+      "Line 2: This image is Alpine, which has no apt-get. Use apk add --no-cache."
+     ],
+     "cause": "",
+     "fix": ""
+    },
+    {
+     "written": "FROM node:24-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"src/server.js\"]\n",
+     "auto_fixed": [],
+     "dockerfile": "FROM node:24-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"src/server.js\"]\n",
+     "problem": null,
+     "cause": "Alpine-based images do not have apt-get installed, so the curl installation fails.",
+     "fix": "- RUN apt-get update && apt-get install -y curl"
+    }
+   ]
+  }
+ }
+}

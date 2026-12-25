@@ -1,0 +1,3 @@
+# Keep Linux line endings, also on Windows. Containers run Linux, and scripts with Windows endings fail there.
+* text=auto eol=lf
+*.png binary

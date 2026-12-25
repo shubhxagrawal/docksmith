@@ -1,0 +1,253 @@
+{
+ "task": "naive",
+ "split": "test",
+ "model": "qwen2.5-coder:1.5b",
+ "date": "2026-12-25",
+ "machine": "Linux, CPU only",
+ "passed": 2,
+ "first_attempt": 2,
+ "total": 10,
+ "results": {
+  "fastapi-todo": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 61.1,
+   "model_seconds": 14.4,
+   "auto_fixes": 0,
+   "tokens_out": 137,
+   "advice": [],
+   "image_mb": 228,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "# Use an official Python runtime as a parent image\nFROM python:3.11-slim\n# Set the working directory in the container to /app\nWORKDIR /app\n# Copy the current directory contents into the container at /app\nCOPY . /app\n# Install any needed packages specified in requirements.txt\nRUN pip install --no-cache-dir -r requirements.txt\n# Make port 80 available to the world outside this container\nEXPOSE 80\n# Define environment variable\nENV NAME World\n# Run app.py when the container launches\nCMD [\"uvicorn\", \"todo.api:api\", \"--reload\"]\n",
+     "problem": [
+      "docker run",
+      "The container runs, but nothing answers on port 8000. The app may listen on another port, or only on 127.0.0.1.\nINFO:     Will watch for changes in these directories: ['/app']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [1] using StatReload\nINFO:     Started server process [8]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete."
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "django-notes": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 17.3,
+   "model_seconds": 12.6,
+   "auto_fixes": 0,
+   "tokens_out": 151,
+   "advice": [],
+   "image_mb": 0,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "# Use an official Python runtime as a parent image\nFROM python:3.9-slim\n# Set the working directory in the container\nWORKDIR /app\n# Copy the current directory contents into the container at /app\nCOPY . /app\n# Install any needed packages specified in requirements.txt\nRUN pip install --no-cache-dir -r requirements.txt\n# Make port 80 available to the world outside this container\nEXPOSE 80\n# Define environment variable\nENV DJANGO_KEY=\"only-for-local-use\"\n# Run the manage.py script when the container launches\nCMD [\"python\", \"manage.py\", \"runserver\", \"0.0.0.0:80\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: RUN pip install --no-cache-dir -r requirements.txt\nERROR: Ignored the following versions that require a different python version: 5.0 Requires-Python >=3.10; 5.0.1 Requires-Python >=3.10; 5.0.10 Requires-Python >=3.10; 5.0.11 Requires-Python >=3.10; 5.0.12 Requires-Python >=3.10; 5.0.13 Requires-Python >=3.10; 5.0.14 Requires-Python >=3.10; 5.0.2 Requires-Python >=3.10; 5.0.3 Requires-Python >=3.10; 5.0.4 Requires-Python >=3.10; 5.0.5 Requires-Python >=3.10; 5.0.6 Requires-Python >=3.10; 5.0.7 Requires-Python >=3.10; 5.0.8 Requires-Python >=3.10; 5.0.9 Requires-Python >=3.10; 5.0a1 Requires-Python >=3.10; 5.0b1 Requires-Python >=3.10; 5.0rc1 Requires-Python >=3.10; 5.1 Requires-Python >=3.10; 5.1.1 Requires-Python >=3.10; 5.1.10 Requires-Python >=3.10; 5.1.11 Requires-Python >=3.10; 5.1.12 Requires-Python >=3.10; 5.1.13 Requires-Python >=3.10; 5.1.14 Requires-Python >=3.10; 5.1.15 Requires-Python >=3.10; 5.1.2 Requires-Python >=3.10; 5.1.3 Requires-Python >=3.10; 5.1.4 Requires-Python >=3.10; 5.1.5 Requires-Python >=3.10; 5.1.6 Requires-Python >=3.10; 5.1.7 Requires-Python >=3.10; 5.1.8 Requires-Python >=3.10; 5.1.9 Requires-Python >=3.10; 5.1a1 Requires-Python >=3.10;"
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "streamlit-dashboard": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 44.2,
+   "model_seconds": 10.3,
+   "auto_fixes": 0,
+   "tokens_out": 138,
+   "advice": [],
+   "image_mb": 771,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "# Use an official Python runtime as a parent image\nFROM python:3.9-slim\n# Set the working directory in the container to /app\nWORKDIR /app\n# Copy the current directory contents into the container at /app\nCOPY . /app\n# Install any needed packages specified in requirements.txt\nRUN pip install --no-cache-dir -r requirements.txt\n# Make port 8501 available to the world outside this container\nEXPOSE 8501\n# Define environment variable\nENV NAME World\n# Run app.py when the container launches\nCMD [\"streamlit\", \"run\", \"dashboard.py\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "typescript-api": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 30.2,
+   "model_seconds": 17.4,
+   "auto_fixes": 0,
+   "tokens_out": 163,
+   "advice": [],
+   "image_mb": 1391,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "# Use an official Node.js runtime as a parent image\nFROM node:16\n# Set the working directory in the container to /usr/src/app\nWORKDIR /usr/src/app\n# Copy the package.json and package-lock.json files from the current directory to the container at /usr/src/app\nCOPY package*.json ./\n# Install any needed packages specified in package.json\nRUN npm install\n# Copy the rest of the files from the current directory to the container at /usr/src/app\nCOPY . .\n# Make port 4000 available to the world outside this container\nEXPOSE 4000\n# Define environment variable\nENV PORT 4000\n# Run the app\nCMD [\"node\", \"dist/index.js\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 1).\nnode:internal/modules/cjs/loader:1031\n  throw err;\n  ^\n\nError: Cannot find module '/usr/src/app/dist/index.js'\n    at Function.Module._resolveFilename (node:internal/modules/cjs/loader:1028:15)\n    at Function.Module._load (node:internal/modules/cjs/loader:873:27)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:81:12)\n    at node:internal/main/run_main_module:22:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}"
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "ruby-sinatra": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 12.4,
+   "model_seconds": 12.1,
+   "auto_fixes": 0,
+   "tokens_out": 132,
+   "advice": [],
+   "image_mb": 0,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "# Use an official Ruby runtime as a parent image\nFROM ruby:3.2-slim\n# Set the working directory in the container to /app\nWORKDIR /app\n# Copy the Gemfile and Gemfile.lock to the container\nCOPY Gemfile Gemfile.lock ./\n# Install any needed packages specified in Gemfile\nRUN bundle install\n# Copy the app.rb file to the container\nCOPY app.rb .\n# Expose the port the app will listen on\nEXPOSE 4567\n# Define the command to run the app\nCMD [\"bundle\", \"exec\", \"rackup\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: COPY Gemfile Gemfile.lock ./\nERROR: failed to calculate checksum of ref kko40tv5n0wwgw1ma5vixodbz::sif0kf9cy2dlyzyfhnemhhief: \"/Gemfile.lock\": not found\nERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref kko40tv5n0wwgw1ma5vixodbz::sif0kf9cy2dlyzyfhnemhhief: \"/Gemfile.lock\": not found"
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "python-worker": {
+   "works": true,
+   "docksmith_says_works": true,
+   "first_attempt_works": true,
+   "attempts": 1,
+   "seconds": 21.7,
+   "model_seconds": 12.2,
+   "auto_fixes": 0,
+   "tokens_out": 134,
+   "advice": [],
+   "image_mb": 196,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "# Use an official Python runtime as a parent image\nFROM python:3.9-slim\n# Set the working directory in the container to /app\nWORKDIR /app\n# Copy the current directory contents into the container at /app\nCOPY . /app\n# Install any needed packages specified in requirements.txt\nRUN pip install --no-cache-dir -r requirements.txt\n# Make port 5000 available to the world outside this container\nEXPOSE 5000\n# Define environment variable\nENV NAME World\n# Run app.py when the container launches\nCMD [\"python\", \"main.py\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "opencv-api": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 31.3,
+   "model_seconds": 12.3,
+   "auto_fixes": 0,
+   "tokens_out": 151,
+   "advice": [],
+   "image_mb": 531,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "# Use an official Python runtime as a parent image\nFROM python:3.10-slim\n# Set the working directory in the container\nWORKDIR /app\n# Copy the current directory contents into the container at /app\nCOPY . /app\n# Install any needed packages specified in requirements.txt\nRUN pip install --no-cache-dir -r requirements.txt\n# Make port 5000 available to the world outside this container\nEXPOSE 5000\n# Define environment variable\nENV NAME World\n# Run app.py when the container launches\nCMD [\"gunicorn\", \"app:app\", \"--bind\", \"0.0.0.0:5000\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 3).\n/lib/python3.10/site-packages/gunicorn/util.py\", line 370, in import_app\n    mod = importlib.import_module(module)\n  File \"/usr/local/lib/python3.10/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n  File \"<frozen importlib._bootstrap>\", line 1050, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1027, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1006, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 688, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 883, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"/app/app.py\", line 1, in <module>\n    import cv2\n  File \"/usr/local/lib/python3.10/site-packages/cv2/__init__.py\", line 181, in <module>\n    bootstrap()\n  File \"/usr/local/lib/python3.10/site-packages/cv2/__init__.py\", line 153, in bootstrap\n    native_module = importlib.import_module(\"cv2\")\n  File \"/usr/local/lib/python3.10/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\nImportError: libGL.so.1: cannot open shared object file: No such file or directory\n[2026-12-25 13:03:56 +0000] [7] [INFO] Worker exiting (pid: 7)\n[2026-12-25 13:03:56 +0000] [1] [ERROR] Worker (pid:7) exited with code 3\n[2026-12-25 13:03:56 +0000] [1] [ERROR] Shutting down: Master\n[2026-12-25 13:03:56 +0000] [1] [ERROR] Reason: Worker failed to boot."
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "spring-notes": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 16.3,
+   "model_seconds": 15.6,
+   "auto_fixes": 0,
+   "tokens_out": 142,
+   "advice": [],
+   "image_mb": 0,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "# Use an official OpenJDK runtime as a parent image\nFROM openjdk:17-jdk-slim\n# Set the working directory in the container\nWORKDIR /app\n# Copy the current directory contents into the container at /app\nCOPY . /app\n# Install any needed packages specified in package.json\nRUN apt-get update && apt-get install -y \\\n    && rm -rf /var/lib/apt/lists/*\n# Make port 9000 available to the world outside this container\nEXPOSE 9000\n# Run the NotesApplication.jar when the container launches\nCMD [\"java\", \"-jar\", \"notes-service.jar\"]\n",
+     "problem": [
+      "docker build",
+      "Failed step: load metadata for docker.io/library/openjdk:17-jdk-slim\nERROR: docker.io/library/openjdk:17-jdk-slim: not found\nERROR: failed to build: failed to solve: openjdk:17-jdk-slim: failed to resolve source metadata for docker.io/library/openjdk:17-jdk-slim: docker.io/library/openjdk:17-jdk-slim: not found"
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "react-yarn": {
+   "works": false,
+   "docksmith_says_works": false,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 64.2,
+   "model_seconds": 39.4,
+   "auto_fixes": 0,
+   "tokens_out": 135,
+   "advice": [],
+   "image_mb": 1728,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "# Use an official Node.js runtime as a parent image\nFROM node:14\n# Set the working directory in the container\nWORKDIR /usr/src/app\n# Copy the package.json and package-lock.json files to the container\nCOPY package*.json ./\n# Install any needed packages specified in package.json\nRUN npm install\n# Copy the rest of the project files to the container\nCOPY . .\n# Build the project\nRUN npm run build\n# Expose the port the application will run on\nEXPOSE 3000\n# Define the command to run the application\nCMD [\"npm\", \"start\"]\n",
+     "problem": [
+      "docker run",
+      "The container stopped right after starting (exit code 1).\nnpm ERR! missing script: start\n\nnpm ERR! A complete log of this run can be found in:\nnpm ERR!     /root/.npm/_logs/2026-12-25T13_05_16_883Z-debug.log"
+     ],
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  },
+  "rust-server": {
+   "works": false,
+   "docksmith_says_works": true,
+   "first_attempt_works": false,
+   "attempts": 1,
+   "seconds": 25.7,
+   "model_seconds": 11.5,
+   "auto_fixes": 0,
+   "tokens_out": 128,
+   "advice": [],
+   "image_mb": 956,
+   "history": [
+    {
+     "written": "",
+     "auto_fixed": [],
+     "dockerfile": "# Use an official Rust runtime as a parent image\nFROM rust:1.58.0-slim\n# Set the working directory in the container\nWORKDIR /usr/src/app\n# Copy the current directory contents into the container at /usr/src/app\nCOPY . /usr/src/app\n# Install any needed packages specified in Cargo.toml\nRUN cargo build --release\n# Make port 7000 available to the world outside this container\nEXPOSE 7000\n# Run the app when the container launches\nCMD [\"cargo\", \"run\", \"--release\"]\n",
+     "problem": null,
+     "cause": "",
+     "fix": ""
+    }
+   ]
+  }
+ }
+}
